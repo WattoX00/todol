@@ -122,7 +122,8 @@ Commands:
 
 - You can use Tab for autocomplete.
 - Navigate the terminal efficiently: arrow keys, backspace, delete ...
-- Use custom `@tags` to organize tasks
+- Use tags like `@kernel`, `@my-project`, `@aa/bb/cc/xx` to organize tasks.
+  Lists group tasks by the full tag. Type a prefix like `@aa/bb/` and press Tab to complete it.
 - You can execute multiple commands at once:
     - all - apply the command to all items
 
