@@ -10,6 +10,9 @@ from rich import print
 
 from collections import defaultdict
 
+TAG_RE = re.compile(r'@[\w-]+(?:[./][\w-]+)*')
+
+
 class Functions():
 
     # greeting
@@ -39,18 +42,16 @@ class Functions():
         return data['tasks']
 
     def update_task(task_id: str, task: str):
-
-            data = Functions.load_todos()
-            data['tasks'][task_id] = {
-                "task": task,
-                "completed": False,
-            }
-            Functions.save_todos(data)
+        data = Functions.load_todos()
+        data['tasks'][task_id] = {
+            "task": task,
+            "completed": False,
+        }
+        Functions.save_todos(data)
 
     # open Json (write on start)
 
     def openJson() -> None:
-        TAG_RE = re.compile(r'@(\w+)')
         console = Console()
         tasks = Functions.getAllTasks()
 
@@ -60,7 +61,7 @@ class Functions():
             raw_text = task.get("task", "")
             completed = task.get("completed", False)
 
-            tags = TAG_RE.findall(raw_text) or ["untagged"]
+            tags = TAG_RE.findall(raw_text) or ["@untagged"]
             clean_text = TAG_RE.sub("", raw_text).strip()
 
             for tag in tags:
@@ -76,7 +77,7 @@ class Functions():
             incomplete_count = len(items) - completed_count
 
             console.print()
-            console.print(Text(f"@{tag}", style="bold magenta"))
+            console.print(Text(tag, style="bold magenta"))
 
             for task in items:
                 if task["completed"]:
@@ -146,7 +147,6 @@ class Functions():
 
             else:
                 for arg in doneIndex:
-                
                     if "-" in arg:
                         min_i, max_i = arg.split("-")
 
@@ -201,7 +201,7 @@ class Functions():
             "[green]  done 2-4[/green]    mark tasks 2 3 4 done\n"
             "[green]  done 1 5 7[/green]  mark tasks 1, 5, 7 done\n"
             "[bold]Tags:[/bold]\n"
-            "[green]  @tag[/green]    write the name of you tag after '@'\n"
+            "[green]  @tag[/green]    Group tasks by tag, e.g. @my-project or @aa/bb/cc/xx\n"
         )
 
     # load json file
@@ -222,10 +222,9 @@ class Functions():
         data = Functions.load_todos()
 
         tags = set()
-        pattern = re.compile(r'@[\w-]+')
 
         for task in data.get("tasks", {}).values():
             text = task.get("task", "")
-            tags.update(pattern.findall(text))
+            tags.update(TAG_RE.findall(text))
 
         return sorted(tags)
